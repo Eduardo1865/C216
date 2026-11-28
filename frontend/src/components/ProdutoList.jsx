@@ -9,6 +9,8 @@ export default function ProdutoList({
 	tagSelecionada,
 }) {
 	const [produtos, setProdutos] = useState([]);
+	const [carregando, setCarregando] = useState(true);
+	const [erro, setErro] = useState("");
 	const [produtoSelecionado, setProdutoSelecionado] = useState(null);
 	const [busca, setBusca] = useState("");
 	const [somenteVencidos, setSomenteVencidos] = useState(false);
@@ -17,6 +19,9 @@ export default function ProdutoList({
 
 	useEffect(() => {
 		async function carregarProdutos() {
+			setCarregando(true);
+			setErro("");
+
 			try {
 				const caminho = tagSelecionada
 					? `/produtos/por-tag/${tagSelecionada.id}`
@@ -30,7 +35,9 @@ export default function ProdutoList({
 				const dados = await response.json();
 				setProdutos(dados);
 			} catch (error) {
-				console.error(error);
+				setErro(error.message || "Não foi possível buscar os produtos.");
+			} finally {
+				setCarregando(false);
 			}
 		}
 
@@ -117,7 +124,18 @@ export default function ProdutoList({
 				</label>
 			</div>
 
-			{produtos.length === 0 ? (
+			{carregando ? (
+				<p
+					role="status"
+					className="px-6 py-8 text-center text-sm text-slate-500"
+				>
+					Carregando produtos...
+				</p>
+			) : erro ? (
+				<p role="alert" className="px-6 py-8 text-center text-sm text-red-700">
+					{erro}
+				</p>
+			) : produtos.length === 0 ? (
 				<p className="px-6 py-8 text-center text-sm text-slate-500">
 					Nenhum produto cadastrado.
 				</p>

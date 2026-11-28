@@ -1,5 +1,6 @@
 import os
 from collections.abc import Generator
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session
 
@@ -15,6 +16,7 @@ class Base(DeclarativeBase):
 
 engine = create_engine(DATABASE_URL)
 
-def get_db() -> Generator[Session, None, None]:
+
+def get_db() -> Generator[Session]:
     with Session(engine) as session:
         yield session

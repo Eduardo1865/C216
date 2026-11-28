@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { apiUrl } from "../config/api";
 
 export default function TagSidebar({
@@ -7,12 +7,15 @@ export default function TagSidebar({
 	atualizacao,
 }) {
 	const [tags, setTags] = useState([]);
+	const [carregando, setCarregando] = useState(true);
 	const [busca, setBusca] = useState("");
 	const [novaTag, setNovaTag] = useState("");
 	const [criando, setCriando] = useState(false);
 	const [erro, setErro] = useState("");
 
-	async function carregarTags() {
+	const carregarTags = useCallback(async () => {
+		setCarregando(true);
+		setErro("");
 		try {
 			const response = await fetch(apiUrl(`/tags/?atualizacao=${atualizacao}`));
 			if (!response.ok) {
@@ -21,26 +24,14 @@ export default function TagSidebar({
 			setTags(await response.json());
 		} catch (error) {
 			setErro(error.message);
+		} finally {
+			setCarregando(false);
 		}
-	}
+	}, [atualizacao]);
 
 	useEffect(() => {
-		async function carregarAoAtualizar() {
-			try {
-				const response = await fetch(
-					apiUrl(`/tags/?atualizacao=${atualizacao}`),
-				);
-				if (!response.ok) {
-					throw new Error("Não foi possível buscar as tags.");
-				}
-				setTags(await response.json());
-			} catch (error) {
-				setErro(error.message);
-			}
-		}
-
-		carregarAoAtualizar();
-	}, [atualizacao]);
+		carregarTags();
+	}, [carregarTags]);
 
 	function normalizarTexto(texto) {
 		return String(texto ?? "")
@@ -94,6 +85,11 @@ export default function TagSidebar({
 				className="mt-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
 			/>
 
+			{carregando && (
+				<p role="status" className="mt-3 text-sm text-slate-500">
+					Carregando tags...
+				</p>
+			)}
 			<div className="mt-3 space-y-1">
 				<button
 					type="button"
@@ -159,7 +155,10 @@ export default function TagSidebar({
 			)}
 
 			{erro && (
-				<p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">
+				<p
+					role="alert"
+					className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700"
+				>
 					{erro}
 				</p>
 			)}

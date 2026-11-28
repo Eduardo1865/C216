@@ -30,6 +30,9 @@ jobs:
 
       - name: Install dependencies
         run: poetry install --no-interaction
+        
+      - name: Rune lint
+        run: poetry run ruff check .
 
       - name: Run tests
         run: poetry run pytest

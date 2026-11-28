@@ -44,5 +44,25 @@ jobs:
       - name: Build frontend
         run: npm run build
 
+      - name: Start application stack
+        run: docker compose -f ../docker-compose.yml up --build -d
+
+      - name: Wait for application stack
+        shell: bash
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://localhost:5173/ >/dev/null \
+              && curl --fail --silent http://localhost:8000/openapi.json >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose -f ../docker-compose.yml logs
+          exit 1
+
       - name: Run end-to-end tests
         run: npm run test:e2e
+
+      - name: Stop application stack
+        if: always()
+        run: docker compose -f ../docker-compose.yml down -v

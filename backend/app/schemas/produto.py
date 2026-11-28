@@ -1,7 +1,9 @@
 from datetime import date
 
 from pydantic import BaseModel, ConfigDict, Field
+
 from app.schemas.tag import TagResponse
+
 
 class ProdutoCreate(BaseModel):
     nome: str
