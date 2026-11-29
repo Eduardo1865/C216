@@ -1,0 +1,5 @@
+{
+	"files": {
+		"includes": ["**", "!**/test-results", "!**/playwright-report", "!**/dist"]
+	}
+}
